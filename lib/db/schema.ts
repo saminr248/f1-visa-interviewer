@@ -134,3 +134,29 @@ export const stream = pgTable(
 );
 
 export type Stream = InferSelectModel<typeof stream>;
+
+export const interviewSession = pgTable("InterviewSession", {
+  id: uuid("id").primaryKey().notNull().defaultRandom(),
+  userId: uuid("userId")
+    .notNull()
+    .references(() => user.id),
+  chatId: uuid("chatId").references(() => chat.id),
+
+  applicantContext: json("applicantContext").notNull(),
+
+  status: varchar("status", {
+    enum: ["in_progress", "completed", "abandoned"],
+  })
+    .notNull()
+    .default("in_progress"),
+  decision: varchar("decision", { enum: ["approve", "reject"] }),
+  confidence: varchar("confidence", { enum: ["low", "medium", "high"] }),
+  reasons: json("reasons"),
+  suggestions: json("suggestions"),
+  rubricScores: json("rubricScores"),
+
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  completedAt: timestamp("completedAt"),
+});
+
+export type InterviewSession = InferSelectModel<typeof interviewSession>;
