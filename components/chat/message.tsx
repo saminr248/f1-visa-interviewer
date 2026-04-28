@@ -12,6 +12,7 @@ import {
   ToolInput,
   ToolOutput,
 } from "../ai-elements/tool";
+import { VerdictCard } from "../interview/verdict-card";
 import { useDataStream } from "./data-stream-provider";
 import { DocumentToolResult } from "./document";
 import { DocumentPreview } from "./document-preview";
@@ -264,6 +265,28 @@ const PurePreviewMessage = ({
           />
         </div>
       );
+    }
+
+    if (type === "tool-submitVerdict") {
+      const { toolCallId, state } = part;
+      if (state === "output-available") {
+        if ("error" in part.output) {
+          return (
+            <div
+              className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-500 dark:bg-red-950/50"
+              key={toolCallId}
+            >
+              Error submitting verdict: {String(part.output.error)}
+            </div>
+          );
+        }
+        return (
+          <div className="w-full max-w-[640px]" key={toolCallId}>
+            <VerdictCard verdict={part.output} />
+          </div>
+        );
+      }
+      return null;
     }
 
     if (type === "tool-requestSuggestions") {

@@ -18,18 +18,25 @@ import {
   DEFAULT_CHAT_MODEL,
   getCapabilities,
 } from "@/lib/ai/models";
-import { type RequestHints, systemPrompt } from "@/lib/ai/prompts";
+import {
+  type ApplicantContext,
+  getInterviewerPrompt,
+  type RequestHints,
+  systemPrompt,
+} from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
 import { createDocument } from "@/lib/ai/tools/create-document";
 import { editDocument } from "@/lib/ai/tools/edit-document";
 import { getWeather } from "@/lib/ai/tools/get-weather";
 import { requestSuggestions } from "@/lib/ai/tools/request-suggestions";
+import { submitVerdict } from "@/lib/ai/tools/submit-verdict";
 import { updateDocument } from "@/lib/ai/tools/update-document";
 import { isProductionEnvironment } from "@/lib/constants";
 import {
   createStreamId,
   deleteChatById,
   getChatById,
+  getInterviewSessionByChatId,
   getMessageCountByUserId,
   getMessagesByChatId,
   saveChat,
@@ -188,24 +195,35 @@ export async function POST(request: Request) {
 
     const modelMessages = await convertToModelMessages(uiMessages);
 
+    const interviewSessionRow = await getInterviewSessionByChatId({ chatId: id });
+    const isInterview = Boolean(interviewSessionRow);
+    const interviewSystem = isInterview
+      ? getInterviewerPrompt(
+          interviewSessionRow!.applicantContext as ApplicantContext
+        )
+      : null;
+
     const stream = createUIMessageStream({
       originalMessages: isToolApprovalFlow ? uiMessages : undefined,
       execute: async ({ writer: dataStream }) => {
         const result = streamText({
           model: getLanguageModel(chatModel),
-          system: systemPrompt({ requestHints, supportsTools }),
+          system:
+            interviewSystem ?? systemPrompt({ requestHints, supportsTools }),
           messages: modelMessages,
           stopWhen: stepCountIs(5),
           experimental_activeTools:
             isReasoningModel && !supportsTools
               ? []
-              : [
-                  "getWeather",
-                  "createDocument",
-                  "editDocument",
-                  "updateDocument",
-                  "requestSuggestions",
-                ],
+              : isInterview
+                ? ["submitVerdict"]
+                : [
+                    "getWeather",
+                    "createDocument",
+                    "editDocument",
+                    "updateDocument",
+                    "requestSuggestions",
+                  ],
           providerOptions: {
             ...(modelConfig?.gatewayOrder && {
               gateway: { order: modelConfig.gatewayOrder },
@@ -232,6 +250,14 @@ export async function POST(request: Request) {
               dataStream,
               modelId: chatModel,
             }),
+            ...(isInterview && interviewSessionRow
+              ? {
+                  submitVerdict: submitVerdict({
+                    sessionId: interviewSessionRow.id,
+                    dataStream,
+                  }),
+                }
+              : {}),
           },
           experimental_telemetry: {
             isEnabled: isProductionEnvironment,
