@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { startInterview } from "./actions";
 
 export default function InterviewLandingPage() {
   return (
@@ -20,11 +20,11 @@ export default function InterviewLandingPage() {
         <li>— 214(b) early-termination is on. Weak start ends fast.</li>
       </ul>
 
-      <div className="mt-8">
-        <Button asChild size="lg">
-          <Link href="/interview/new">Begin interview</Link>
+      <form action={startInterview} className="mt-8">
+        <Button size="lg" type="submit">
+          Begin interview
         </Button>
-      </div>
+      </form>
     </div>
   );
 }
