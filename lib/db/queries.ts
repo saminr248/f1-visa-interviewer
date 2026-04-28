@@ -23,6 +23,7 @@ import {
   chat,
   type DBMessage,
   document,
+  interviewSession,
   message,
   type Suggestion,
   stream,
@@ -31,6 +32,7 @@ import {
   user,
   vote,
 } from "./schema";
+import type { ApplicantContext } from "@/lib/ai/prompts";
 import { generateHashedPassword } from "./utils";
 
 const client = postgres(process.env.POSTGRES_URL ?? "");
@@ -609,6 +611,99 @@ export async function createStreamId({
     throw new ChatbotError(
       "bad_request:database",
       "Failed to create stream id"
+    );
+  }
+}
+
+export async function createInterviewSession({
+  userId,
+  chatId,
+  applicantContext,
+}: {
+  userId: string;
+  chatId: string;
+  applicantContext: ApplicantContext;
+}) {
+  try {
+    const [row] = await db
+      .insert(interviewSession)
+      .values({ userId, chatId, applicantContext })
+      .returning();
+    return row;
+  } catch (_error) {
+    throw new ChatbotError(
+      "bad_request:database",
+      "Failed to create interview session"
+    );
+  }
+}
+
+export async function getInterviewSessionById({ id }: { id: string }) {
+  try {
+    const [row] = await db
+      .select()
+      .from(interviewSession)
+      .where(eq(interviewSession.id, id));
+    return row ?? null;
+  } catch (_error) {
+    throw new ChatbotError(
+      "bad_request:database",
+      "Failed to get interview session"
+    );
+  }
+}
+
+export async function getInterviewSessionByChatId({
+  chatId,
+}: {
+  chatId: string;
+}) {
+  try {
+    const [row] = await db
+      .select()
+      .from(interviewSession)
+      .where(eq(interviewSession.chatId, chatId));
+    return row ?? null;
+  } catch (_error) {
+    throw new ChatbotError(
+      "bad_request:database",
+      "Failed to get interview session by chat id"
+    );
+  }
+}
+
+export async function completeInterviewSession({
+  id,
+  decision,
+  confidence,
+  reasons,
+  suggestions,
+  rubricScores,
+}: {
+  id: string;
+  decision: "approve" | "reject";
+  confidence: "low" | "medium" | "high";
+  reasons: string[];
+  suggestions: string[];
+  rubricScores: Record<string, number | undefined>;
+}) {
+  try {
+    return await db
+      .update(interviewSession)
+      .set({
+        status: "completed",
+        decision,
+        confidence,
+        reasons,
+        suggestions,
+        rubricScores,
+        completedAt: new Date(),
+      })
+      .where(eq(interviewSession.id, id));
+  } catch (_error) {
+    throw new ChatbotError(
+      "bad_request:database",
+      "Failed to complete interview session"
     );
   }
 }
