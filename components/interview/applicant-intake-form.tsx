@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useSWRConfig } from "swr";
-import { submitApplicantContext } from "@/app/(interview)/interview/actions";
+import { submitApplicantContext } from "@/lib/interview/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
