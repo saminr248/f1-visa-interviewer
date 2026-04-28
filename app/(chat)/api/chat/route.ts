@@ -203,11 +203,13 @@ export async function POST(request: Request) {
         )
       : null;
 
+    const effectiveChatModel = isInterview ? "gpt-4o" : chatModel;
+
     const stream = createUIMessageStream({
       originalMessages: isToolApprovalFlow ? uiMessages : undefined,
       execute: async ({ writer: dataStream }) => {
         const result = streamText({
-          model: getLanguageModel(chatModel),
+          model: getLanguageModel(effectiveChatModel),
           system:
             interviewSystem ?? systemPrompt({ requestHints, supportsTools }),
           messages: modelMessages,
