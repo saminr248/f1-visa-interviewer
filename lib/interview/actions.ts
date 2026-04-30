@@ -1,10 +1,39 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/app/(auth)/auth";
 import type { ApplicantContext } from "@/lib/ai/prompts";
-import { createInterviewSession, saveChat } from "@/lib/db/queries";
+import {
+  createInterviewSession,
+  getInterviewSessionById,
+  saveChat,
+  setApplicantContext,
+} from "@/lib/db/queries";
 import { generateUUID } from "@/lib/utils";
+
+export async function startInterview() {
+  const session = await auth();
+  if (!session?.user) {
+    redirect("/login");
+  }
+
+  const chatId = generateUUID();
+
+  await saveChat({
+    id: chatId,
+    userId: session.user.id,
+    title: "F-1 Interview",
+    visibility: "private",
+  });
+
+  await createInterviewSession({
+    userId: session.user.id,
+    chatId,
+  });
+
+  redirect(`/chat/${chatId}`);
+}
 
 function parseOptionalInt(value: FormDataEntryValue | null): number | undefined {
   if (typeof value !== "string" || value.trim() === "") {
@@ -23,10 +52,18 @@ function parseOptionalString(
   return value.trim();
 }
 
-export async function startInterview(formData: FormData) {
+export async function submitApplicantContext(
+  sessionId: string,
+  formData: FormData
+) {
   const session = await auth();
   if (!session?.user) {
-    redirect("/login");
+    throw new Error("Unauthorized");
+  }
+
+  const row = await getInterviewSessionById({ id: sessionId });
+  if (!row || row.userId !== session.user.id) {
+    throw new Error("Forbidden");
   }
 
   const fullName = String(formData.get("fullName") ?? "").trim();
@@ -63,20 +100,6 @@ export async function startInterview(formData: FormData) {
     notes: parseOptionalString(formData.get("notes")),
   };
 
-  const chatId = generateUUID();
-
-  await saveChat({
-    id: chatId,
-    userId: session.user.id,
-    title: `F-1 Interview — ${fullName}`,
-    visibility: "private",
-  });
-
-  await createInterviewSession({
-    userId: session.user.id,
-    chatId,
-    applicantContext,
-  });
-
-  redirect(`/chat/${chatId}`);
+  await setApplicantContext({ id: sessionId, applicantContext });
+  revalidatePath(`/chat/${row.chatId}`);
 }

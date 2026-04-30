@@ -622,18 +622,38 @@ export async function createInterviewSession({
 }: {
   userId: string;
   chatId: string;
-  applicantContext: ApplicantContext;
+  applicantContext?: Partial<ApplicantContext>;
 }) {
   try {
     const [row] = await db
       .insert(interviewSession)
-      .values({ userId, chatId, applicantContext })
+      .values({ userId, chatId, applicantContext: applicantContext ?? {} })
       .returning();
     return row;
   } catch (_error) {
     throw new ChatbotError(
       "bad_request:database",
       "Failed to create interview session"
+    );
+  }
+}
+
+export async function setApplicantContext({
+  id,
+  applicantContext,
+}: {
+  id: string;
+  applicantContext: ApplicantContext;
+}) {
+  try {
+    return await db
+      .update(interviewSession)
+      .set({ applicantContext })
+      .where(eq(interviewSession.id, id));
+  } catch (_error) {
+    throw new ChatbotError(
+      "bad_request:database",
+      "Failed to set applicant context"
     );
   }
 }

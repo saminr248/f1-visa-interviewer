@@ -188,7 +188,7 @@ export async function POST(request: Request) {
     }
 
     const modelConfig = chatModels.find((m) => m.id === chatModel);
-    const modelCapabilities = await getCapabilities();
+    const modelCapabilities = getCapabilities();
     const capabilities = modelCapabilities[chatModel];
     const isReasoningModel = capabilities?.reasoning === true;
     const supportsTools = capabilities?.tools === true;
@@ -203,11 +203,13 @@ export async function POST(request: Request) {
         )
       : null;
 
+    const effectiveChatModel = isInterview ? "gpt-4o" : chatModel;
+
     const stream = createUIMessageStream({
       originalMessages: isToolApprovalFlow ? uiMessages : undefined,
       execute: async ({ writer: dataStream }) => {
         const result = streamText({
-          model: getLanguageModel(chatModel),
+          model: getLanguageModel(effectiveChatModel),
           system:
             interviewSystem ?? systemPrompt({ requestHints, supportsTools }),
           messages: modelMessages,
@@ -225,9 +227,6 @@ export async function POST(request: Request) {
                     "requestSuggestions",
                   ],
           providerOptions: {
-            ...(modelConfig?.gatewayOrder && {
-              gateway: { order: modelConfig.gatewayOrder },
-            }),
             ...(modelConfig?.reasoningEffort && {
               openai: { reasoningEffort: modelConfig.reasoningEffort },
             }),

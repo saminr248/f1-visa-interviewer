@@ -1,5 +1,10 @@
 import { auth } from "@/app/(auth)/auth";
-import { getChatById, getMessagesByChatId } from "@/lib/db/queries";
+import type { ApplicantContext } from "@/lib/ai/prompts";
+import {
+  getChatById,
+  getInterviewSessionByChatId,
+  getMessagesByChatId,
+} from "@/lib/db/queries";
 import { convertToUIMessages } from "@/lib/utils";
 
 export async function GET(request: Request) {
@@ -10,10 +15,11 @@ export async function GET(request: Request) {
     return Response.json({ error: "chatId required" }, { status: 400 });
   }
 
-  const [session, chat, messages] = await Promise.all([
+  const [session, chat, messages, interview] = await Promise.all([
     auth(),
     getChatById({ id: chatId }),
     getMessagesByChatId({ id: chatId }),
+    getInterviewSessionByChatId({ chatId }),
   ]);
 
   if (!chat) {
@@ -22,6 +28,7 @@ export async function GET(request: Request) {
       visibility: "private",
       userId: null,
       isReadonly: false,
+      interview: null,
     });
   }
 
@@ -34,10 +41,20 @@ export async function GET(request: Request) {
 
   const isReadonly = !session?.user || session.user.id !== chat.userId;
 
+  const applicant = (interview?.applicantContext ?? {}) as Partial<ApplicantContext>;
+  const intakeComplete = Boolean(applicant.fullName);
+
   return Response.json({
     messages: convertToUIMessages(messages),
     visibility: chat.visibility,
     userId: chat.userId,
     isReadonly,
+    interview: interview
+      ? {
+          id: interview.id,
+          status: interview.status,
+          intakeComplete,
+        }
+      : null,
   });
 }

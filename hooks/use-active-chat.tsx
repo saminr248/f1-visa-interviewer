@@ -47,6 +47,8 @@ type ActiveChatContextValue = {
   setCurrentModelId: (id: string) => void;
   showCreditCardAlert: boolean;
   setShowCreditCardAlert: Dispatch<SetStateAction<boolean>>;
+  interviewSessionId: string | null;
+  interviewIntakePending: boolean;
 };
 
 const ActiveChatContext = createContext<ActiveChatContextValue | null>(null);
@@ -235,6 +237,10 @@ export function ActiveChatProvider({ children }: { children: ReactNode }) {
   });
 
   const isReadonly = isNewChat ? false : (chatData?.isReadonly ?? false);
+  const interviewSessionId: string | null = chatData?.interview?.id ?? null;
+  const interviewIntakePending = Boolean(
+    chatData?.interview && !chatData.interview.intakeComplete
+  );
 
   const { data: votes } = useSWR<Vote[]>(
     !isReadonly && messages.length >= 2
@@ -264,6 +270,8 @@ export function ActiveChatProvider({ children }: { children: ReactNode }) {
       setCurrentModelId,
       showCreditCardAlert,
       setShowCreditCardAlert,
+      interviewSessionId,
+      interviewIntakePending,
     }),
     [
       chatId,
@@ -282,6 +290,8 @@ export function ActiveChatProvider({ children }: { children: ReactNode }) {
       votes,
       currentModelId,
       showCreditCardAlert,
+      interviewSessionId,
+      interviewIntakePending,
     ]
   );
 
