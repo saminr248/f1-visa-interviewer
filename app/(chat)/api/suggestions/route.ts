@@ -1,4 +1,4 @@
-import { auth } from "@/app/(auth)/auth";
+import { getUser } from "@/lib/auth";
 import { getSuggestionsByDocumentId } from "@/lib/db/queries";
 import { ChatbotError } from "@/lib/errors";
 
@@ -13,15 +13,13 @@ export async function GET(request: Request) {
     ).toResponse();
   }
 
-  const session = await auth();
+  const appUser = await getUser();
 
-  if (!session?.user) {
+  if (!appUser) {
     return new ChatbotError("unauthorized:suggestions").toResponse();
   }
 
-  const suggestions = await getSuggestionsByDocumentId({
-    documentId,
-  });
+  const suggestions = await getSuggestionsByDocumentId({ documentId });
 
   const [suggestion] = suggestions;
 
@@ -29,7 +27,7 @@ export async function GET(request: Request) {
     return Response.json([], { status: 200 });
   }
 
-  if (suggestion.userId !== session.user.id) {
+  if (suggestion.userId !== appUser.id) {
     return new ChatbotError("forbidden:api").toResponse();
   }
 

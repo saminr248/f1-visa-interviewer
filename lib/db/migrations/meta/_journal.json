@@ -15,6 +15,13 @@
       "when": 1777199306879,
       "tag": "0001_dizzy_the_hand",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1777631763616,
+      "tag": "0002_gray_miracleman",
+      "breakpoints": true
     }
   ]
 }

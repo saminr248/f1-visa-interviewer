@@ -25,6 +25,7 @@ export function ApplicantIntakeForm() {
   const [isPending, startTransition] = useTransition();
   const [degreeLevel, setDegreeLevel] = useState("masters");
   const [fundingSource, setFundingSource] = useState("family");
+  const [immigrationPetition, setImmigrationPetition] = useState("no");
 
   if (!interviewSessionId) {
     return null;
@@ -33,6 +34,7 @@ export function ApplicantIntakeForm() {
   const onSubmit = (formData: FormData) => {
     formData.set("degreeLevel", degreeLevel);
     formData.set("fundingSource", fundingSource);
+    formData.set("immigrationPetitionFiled", immigrationPetition);
     startTransition(async () => {
       try {
         await submitApplicantContext(interviewSessionId, formData);
@@ -68,7 +70,7 @@ export function ApplicantIntakeForm() {
 
         <form action={onSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Full name" name="fullName" required />
+            <Field label="Full name" name="fullName" required placeholder="Samin Rahman" />
             <Field
               label="Home country"
               name="homeCountry"
@@ -82,14 +84,14 @@ export function ApplicantIntakeForm() {
               placeholder="UT Austin"
             />
             <Field
-              label="Program"
-              name="program"
+              label="Major"
+              name="major"
               required
-              placeholder="MS Computer Science"
+              placeholder="Computer Science"
             />
 
             <div className="space-y-1.5">
-              <Label htmlFor="degreeLevel">Degree level</Label>
+              <Label htmlFor="degreeLevel">Degree level<span className="ml-1 text-destructive">*</span></Label>
               <Select onValueChange={setDegreeLevel} value={degreeLevel}>
                 <SelectTrigger id="degreeLevel">
                   <SelectValue />
@@ -103,7 +105,7 @@ export function ApplicantIntakeForm() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="fundingSource">Funding source</Label>
+              <Label htmlFor="fundingSource">Funding source<span className="ml-1 text-destructive">*</span></Label>
               <Select onValueChange={setFundingSource} value={fundingSource}>
                 <SelectTrigger id="fundingSource">
                   <SelectValue />
@@ -119,23 +121,31 @@ export function ApplicantIntakeForm() {
             </div>
 
             <Field
-              label="Sponsor relationship"
-              name="sponsorRelationship"
-              placeholder="Father, employer…"
-            />
-            <Field
-              label="Annual cost (I-20, USD)"
-              name="estimatedAnnualCostUSD"
+              label="Funding deficit (I-20, USD)"
+              name="fundingDeficitUSD"
               type="number"
-              placeholder="65000"
+              required
+              placeholder="10000"
             />
-          </div>
 
-          <Field
-            label="Prior US visa history"
-            name="priorVisaHistory"
-            placeholder="e.g. B-2 visitor 2022, no refusals"
-          />
+            <div className="space-y-1.5">
+              <Label htmlFor="immigrationPetitionFiled">
+                Immigration petition filed on your behalf?<span className="ml-1 text-destructive">*</span>
+              </Label>
+              <Select
+                onValueChange={setImmigrationPetition}
+                value={immigrationPetition}
+              >
+                <SelectTrigger id="immigrationPetitionFiled">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="no">No</SelectItem>
+                  <SelectItem value="yes">Yes</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="notes">Notes</Label>

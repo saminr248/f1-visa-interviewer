@@ -10,8 +10,8 @@ import {
 import { checkBotId } from "botid/server";
 import { after } from "next/server";
 import { createResumableStreamContext } from "resumable-stream";
-import { auth, type UserType } from "@/app/(auth)/auth";
-import { entitlementsByUserType } from "@/lib/ai/entitlements";
+import { getUser } from "@/lib/auth";
+import { MAX_MESSAGES_PER_HOUR } from "@/lib/ai/entitlements";
 import {
   allowedModelIds,
   chatModels,
@@ -78,14 +78,16 @@ export async function POST(request: Request) {
     const { id, message, messages, selectedChatModel, selectedVisibilityType } =
       requestBody;
 
-    const [, session] = await Promise.all([
+    const [, appUser] = await Promise.all([
       checkBotId().catch(() => null),
-      auth(),
+      getUser(),
     ]);
 
-    if (!session?.user) {
+    if (!appUser) {
       return new ChatbotError("unauthorized:chat").toResponse();
     }
+
+    const session = { user: appUser };
 
     const chatModel = allowedModelIds.has(selectedChatModel)
       ? selectedChatModel
@@ -93,14 +95,12 @@ export async function POST(request: Request) {
 
     await checkIpRateLimit(ipAddress(request));
 
-    const userType: UserType = session.user.type;
-
     const messageCount = await getMessageCountByUserId({
-      id: session.user.id,
+      id: appUser.id,
       differenceInHours: 1,
     });
 
-    if (messageCount > entitlementsByUserType[userType].maxMessagesPerHour) {
+    if (messageCount > MAX_MESSAGES_PER_HOUR) {
       return new ChatbotError("rate_limit:chat").toResponse();
     }
 
@@ -111,14 +111,14 @@ export async function POST(request: Request) {
     let titlePromise: Promise<string> | null = null;
 
     if (chat) {
-      if (chat.userId !== session.user.id) {
+      if (chat.userId !== appUser.id) {
         return new ChatbotError("forbidden:chat").toResponse();
       }
       messagesFromDb = await getMessagesByChatId({ id });
     } else if (message?.role === "user") {
       await saveChat({
         id,
-        userId: session.user.id,
+        userId: appUser.id,
         title: "New chat",
         visibility: selectedVisibilityType,
       });
@@ -375,15 +375,15 @@ export async function DELETE(request: Request) {
     return new ChatbotError("bad_request:api").toResponse();
   }
 
-  const session = await auth();
+  const appUser = await getUser();
 
-  if (!session?.user) {
+  if (!appUser) {
     return new ChatbotError("unauthorized:chat").toResponse();
   }
 
   const chat = await getChatById({ id });
 
-  if (chat?.userId !== session.user.id) {
+  if (chat?.userId !== appUser.id) {
     return new ChatbotError("forbidden:chat").toResponse();
   }
 

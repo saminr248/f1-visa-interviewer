@@ -1,4 +1,4 @@
-import { auth } from "@/app/(auth)/auth";
+import { getUser } from "@/lib/auth";
 import type { ApplicantContext } from "@/lib/ai/prompts";
 import {
   getChatById,
@@ -15,8 +15,8 @@ export async function GET(request: Request) {
     return Response.json({ error: "chatId required" }, { status: 400 });
   }
 
-  const [session, chat, messages, interview] = await Promise.all([
-    auth(),
+  const [appUser, chat, messages, interview] = await Promise.all([
+    getUser(),
     getChatById({ id: chatId }),
     getMessagesByChatId({ id: chatId }),
     getInterviewSessionByChatId({ chatId }),
@@ -34,12 +34,12 @@ export async function GET(request: Request) {
 
   if (
     chat.visibility === "private" &&
-    (!session?.user || session.user.id !== chat.userId)
+    (!appUser || appUser.id !== chat.userId)
   ) {
     return Response.json({ error: "forbidden" }, { status: 403 });
   }
 
-  const isReadonly = !session?.user || session.user.id !== chat.userId;
+  const isReadonly = !appUser || appUser.id !== chat.userId;
 
   const applicant = (interview?.applicantContext ?? {}) as Partial<ApplicantContext>;
   const intakeComplete = Boolean(applicant.fullName);

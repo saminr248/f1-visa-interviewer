@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { auth } from "@/app/(auth)/auth";
+import { getUser } from "@/lib/auth";
 import type { ArtifactKind } from "@/components/chat/artifact";
 import {
   deleteDocumentsByIdAfterTimestamp,
@@ -27,21 +27,20 @@ export async function GET(request: Request) {
     ).toResponse();
   }
 
-  const session = await auth();
+  const appUser = await getUser();
 
-  if (!session?.user) {
+  if (!appUser) {
     return new ChatbotError("unauthorized:document").toResponse();
   }
 
   const documents = await getDocumentsById({ id });
-
   const [document] = documents;
 
   if (!document) {
     return new ChatbotError("not_found:document").toResponse();
   }
 
-  if (document.userId !== session.user.id) {
+  if (document.userId !== appUser.id) {
     return new ChatbotError("forbidden:document").toResponse();
   }
 
@@ -59,9 +58,9 @@ export async function POST(request: Request) {
     ).toResponse();
   }
 
-  const session = await auth();
+  const appUser = await getUser();
 
-  if (!session?.user) {
+  if (!appUser) {
     return new ChatbotError("not_found:document").toResponse();
   }
 
@@ -87,8 +86,7 @@ export async function POST(request: Request) {
 
   if (documents.length > 0) {
     const [doc] = documents;
-
-    if (doc.userId !== session.user.id) {
+    if (doc.userId !== appUser.id) {
       return new ChatbotError("forbidden:document").toResponse();
     }
   }
@@ -103,7 +101,7 @@ export async function POST(request: Request) {
     content,
     title,
     kind,
-    userId: session.user.id,
+    userId: appUser.id,
   });
 
   return Response.json(document, { status: 200 });
@@ -128,17 +126,16 @@ export async function DELETE(request: Request) {
     ).toResponse();
   }
 
-  const session = await auth();
+  const appUser = await getUser();
 
-  if (!session?.user) {
+  if (!appUser) {
     return new ChatbotError("unauthorized:document").toResponse();
   }
 
   const documents = await getDocumentsById({ id });
-
   const [document] = documents;
 
-  if (document.userId !== session.user.id) {
+  if (document.userId !== appUser.id) {
     return new ChatbotError("forbidden:document").toResponse();
   }
 

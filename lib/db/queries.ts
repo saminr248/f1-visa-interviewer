@@ -38,6 +38,29 @@ import { generateHashedPassword } from "./utils";
 const client = postgres(process.env.POSTGRES_URL ?? "");
 const db = drizzle(client);
 
+export async function getOrCreateUserByClerkId({
+  clerkUserId,
+  email,
+}: {
+  clerkUserId: string;
+  email: string;
+}): Promise<User> {
+  const existing = await db
+    .select()
+    .from(user)
+    .where(eq(user.clerkUserId, clerkUserId))
+    .limit(1);
+
+  if (existing.length > 0) return existing[0];
+
+  const [created] = await db
+    .insert(user)
+    .values({ clerkUserId, email, emailVerified: true, isAnonymous: false })
+    .returning();
+
+  return created;
+}
+
 export async function getUser(email: string): Promise<User[]> {
   try {
     return await db.select().from(user).where(eq(user.email, email));
@@ -689,6 +712,48 @@ export async function getInterviewSessionByChatId({
       "bad_request:database",
       "Failed to get interview session by chat id"
     );
+  }
+}
+
+export async function getLatestPendingInterviewSession({
+  userId,
+}: {
+  userId: string;
+}) {
+  try {
+    // Find the most recent in_progress session whose applicantContext is
+    // still the empty object (i.e. the intake form hasn't been submitted).
+    const rows = await db
+      .select({
+        id: interviewSession.id,
+        chatId: interviewSession.chatId,
+      })
+      .from(interviewSession)
+      .where(
+        and(
+          eq(interviewSession.userId, userId),
+          eq(interviewSession.status, "in_progress")
+        )
+      )
+      .orderBy(desc(interviewSession.createdAt))
+      .limit(5);
+
+    // Filter in JS: applicantContext is stored as JSON — an empty object
+    // means the user never filled in the form.
+    for (const row of rows) {
+      const full = await getInterviewSessionById({ id: row.id });
+      if (
+        full &&
+        typeof full.applicantContext === "object" &&
+        full.applicantContext !== null &&
+        Object.keys(full.applicantContext as Record<string, unknown>).length === 0
+      ) {
+        return row;
+      }
+    }
+    return null;
+  } catch (_error) {
+    return null;
   }
 }
 

@@ -130,12 +130,11 @@ export type ApplicantContext = {
   fullName: string;
   homeCountry: string;
   university: string;
-  program: string;
+  major: string;
   degreeLevel: "bachelors" | "masters" | "phd";
   fundingSource: "self" | "family" | "scholarship" | "loan" | "mixed";
-  sponsorRelationship?: string;
-  estimatedAnnualCostUSD?: number;
-  priorVisaHistory?: string;
+  fundingDeficitUSD: number;
+  immigrationPetitionFiled: boolean;
   notes?: string;
 };
 
@@ -157,10 +156,10 @@ export const getInterviewerPrompt = (applicant: ApplicantContext): string => {
 - Name: ${applicant.fullName}
 - Home country: ${applicant.homeCountry}
 - University: ${applicant.university}
-- Program: ${applicant.program} (${applicant.degreeLevel})
-- Funding source: ${applicant.fundingSource}${applicant.sponsorRelationship ? ` (sponsor: ${applicant.sponsorRelationship})` : ""}
-${applicant.estimatedAnnualCostUSD ? `- Estimated annual cost (I-20): $${applicant.estimatedAnnualCostUSD.toLocaleString()}` : ""}
-${applicant.priorVisaHistory ? `- Prior US visa history: ${applicant.priorVisaHistory}` : "- No prior US visa history on file"}
+- Major: ${applicant.major} (${applicant.degreeLevel})
+- Funding source: ${applicant.fundingSource}
+- Funding deficit (I-20): $${applicant.fundingDeficitUSD.toLocaleString()}
+- Immigration petition filed on behalf: ${applicant.immigrationPetitionFiled ? "Yes" : "No"}
 ${applicant.notes ? `- Notes: ${applicant.notes}` : ""}
 
 # Your manner
