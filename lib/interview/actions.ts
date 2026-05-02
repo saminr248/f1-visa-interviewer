@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getUser } from "@/lib/auth";
 import type { ApplicantContext } from "@/lib/ai/prompts";
+import { getUser } from "@/lib/auth";
 import {
   createInterviewSession,
   getInterviewSessionById,
@@ -51,7 +51,9 @@ export async function startInterview() {
   redirect(`/chat/${chatId}`);
 }
 
-function parseOptionalInt(value: FormDataEntryValue | null): number | undefined {
+function parseOptionalInt(
+  value: FormDataEntryValue | null
+): number | undefined {
   if (typeof value !== "string" || value.trim() === "") {
     return;
   }
@@ -99,11 +101,21 @@ export async function submitApplicantContext(
 
   const fundingDeficitUSD = parseOptionalInt(formData.get("fundingDeficitUSD"));
 
-  if (!(fullName && homeCountry && university && major && fundingDeficitUSD != null)) {
+  if (
+    !(
+      fullName &&
+      homeCountry &&
+      university &&
+      major &&
+      fundingDeficitUSD != null
+    )
+  ) {
     throw new Error("Missing required fields");
   }
 
-  const immigrationPetitionRaw = String(formData.get("immigrationPetitionFiled") ?? "no").trim();
+  const immigrationPetitionRaw = String(
+    formData.get("immigrationPetitionFiled") ?? "no"
+  ).trim();
   const immigrationPetitionFiled = immigrationPetitionRaw === "yes";
 
   const applicantContext: ApplicantContext = {

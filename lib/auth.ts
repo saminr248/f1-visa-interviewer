@@ -10,7 +10,9 @@ export type AppUser = {
 
 export async function getUser(): Promise<AppUser | null> {
   const { userId, sessionClaims } = await auth();
-  if (!userId) return null;
+  if (!userId) {
+    return null;
+  }
 
   const email =
     (sessionClaims?.email as string | undefined) ?? `${userId}@clerk.local`;

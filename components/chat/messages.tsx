@@ -33,7 +33,7 @@ function PureMessages({
   regenerate,
   isReadonly,
   isArtifactVisible,
-  isLoading,
+  isLoading: _isLoading,
   selectedModelId: _selectedModelId,
   onEditMessage,
 }: MessagesProps) {

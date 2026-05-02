@@ -1,6 +1,9 @@
 import type { InferUITool, UIMessage } from "ai";
 import { z } from "zod";
-import type { submitVerdict, SubmitVerdictResult } from "./ai/tools/submit-verdict";
+import type {
+  SubmitVerdictResult,
+  submitVerdict,
+} from "./ai/tools/submit-verdict";
 
 export const messageMetadataSchema = z.object({
   createdAt: z.string(),

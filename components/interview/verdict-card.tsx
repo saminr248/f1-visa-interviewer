@@ -42,7 +42,7 @@ export function VerdictCard({ verdict }: { verdict: SubmitVerdictResult }) {
       <Section title="Why">
         <ul className="space-y-1.5 text-sm">
           {verdict.reasons.map((r) => (
-            <li key={r} className="flex gap-2">
+            <li className="flex gap-2" key={r}>
               <span className="text-muted-foreground">—</span>
               <span>{r}</span>
             </li>
@@ -53,7 +53,7 @@ export function VerdictCard({ verdict }: { verdict: SubmitVerdictResult }) {
       <Section title="What to work on before reapplying">
         <ul className="space-y-1.5 text-sm">
           {verdict.suggestions.map((s) => (
-            <li key={s} className="flex gap-2">
+            <li className="flex gap-2" key={s}>
               <span className="text-muted-foreground">→</span>
               <span>{s}</span>
             </li>
@@ -67,8 +67,8 @@ export function VerdictCard({ verdict }: { verdict: SubmitVerdictResult }) {
             const score = verdict.scores[dim.key];
             return (
               <li
-                key={dim.key}
                 className="flex items-center justify-between gap-3"
+                key={dim.key}
               >
                 <span className="text-muted-foreground">
                   {dim.name}

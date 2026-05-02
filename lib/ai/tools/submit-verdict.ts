@@ -18,9 +18,11 @@ const scoreEnum = z.union([
 const scoresShape = Object.fromEntries(
   RUBRIC_DIMENSIONS.map((dim) => [
     dim.key,
-    scoreEnum.optional().describe(
-      `Score 1-5 for ${dim.name}. Omit if you did not probe this dimension (e.g. early termination).`
-    ),
+    scoreEnum
+      .optional()
+      .describe(
+        `Score 1-5 for ${dim.name}. Omit if you did not probe this dimension (e.g. early termination).`
+      ),
   ])
 );
 

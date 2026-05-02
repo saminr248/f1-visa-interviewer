@@ -14,8 +14,8 @@ import {
 } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import type { ApplicantContext } from "@/lib/ai/prompts";
 import { ChatbotError } from "../errors";
-import { generateUUID } from "../utils";
 import {
   type Chat,
   chat,
@@ -27,7 +27,6 @@ import {
   user,
   vote,
 } from "./schema";
-import type { ApplicantContext } from "@/lib/ai/prompts";
 
 const client = postgres(process.env.POSTGRES_URL ?? "");
 const db = drizzle(client);
@@ -45,7 +44,9 @@ export async function getOrCreateUserByClerkId({
     .where(eq(user.clerkUserId, clerkUserId))
     .limit(1);
 
-  if (existing.length > 0) return existing[0];
+  if (existing.length > 0) {
+    return existing[0];
+  }
 
   const [created] = await db
     .insert(user)
@@ -54,8 +55,6 @@ export async function getOrCreateUserByClerkId({
 
   return created;
 }
-
-
 
 export async function saveChat({
   id,
@@ -483,7 +482,8 @@ export async function getLatestPendingInterviewSession({
         full &&
         typeof full.applicantContext === "object" &&
         full.applicantContext !== null &&
-        Object.keys(full.applicantContext as Record<string, unknown>).length === 0
+        Object.keys(full.applicantContext as Record<string, unknown>).length ===
+          0
       ) {
         return row;
       }

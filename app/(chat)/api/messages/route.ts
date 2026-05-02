@@ -1,5 +1,5 @@
-import { getUser } from "@/lib/auth";
 import type { ApplicantContext } from "@/lib/ai/prompts";
+import { getUser } from "@/lib/auth";
 import {
   getChatById,
   getInterviewSessionByChatId,
@@ -41,7 +41,8 @@ export async function GET(request: Request) {
 
   const isReadonly = !appUser || appUser.id !== chat.userId;
 
-  const applicant = (interview?.applicantContext ?? {}) as Partial<ApplicantContext>;
+  const applicant = (interview?.applicantContext ??
+    {}) as Partial<ApplicantContext>;
   const intakeComplete = Boolean(applicant.fullName);
 
   return Response.json({
