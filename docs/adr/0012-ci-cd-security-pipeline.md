@@ -29,7 +29,7 @@ Add a single GitHub Actions workflow (`.github/workflows/security.yml`) with fou
 
 **gitleaks** over truffleHog: gitleaks has a simpler GitHub Action integration (one step, no config file needed) and a lower false-positive rate. truffleHog is more powerful for enterprise use but overkill for a solo project.
 
-**`pnpm audit`** over Snyk or npm audit: `pnpm audit` works natively with the existing lockfile and requires no external account. Snyk offers a richer UI but requires signup. `npm audit` would work but adds confusion when the project uses pnpm.
+**`pnpm audit --prod --audit-level=critical`** over Snyk or npm audit: `pnpm audit` works natively with the existing lockfile and requires no external account. Snyk offers a richer UI but requires signup. `npm audit` would work but adds confusion when the project uses pnpm. `--audit-level=critical` blocks merges on critical CVEs only — current high-severity findings are all in transitive dependencies (e.g., `drizzle-orm → kysely`, `@streamdown/mermaid → mermaid → lodash-es`) with no direct fix path available until upstream packages publish updates.
 
 **Dependabot** for both npm packages and GitHub Actions versions: free, built into GitHub, zero-config beyond a YAML file. Monitors for new CVEs and opens PRs automatically. Covers supply chain risk in the CI pipeline itself (pinned Action versions).
 
@@ -51,6 +51,7 @@ Add a single GitHub Actions workflow (`.github/workflows/security.yml`) with fou
 
 **Negative / accepted tradeoffs**
 - Semgrep's free rulesets may produce false positives. Accepted — individual findings can be suppressed with `# nosemgrep` comments plus a justification (e.g., `unsafe-inline` in CSP is documented in ADR 0011).
-- `pnpm audit` may flag vulnerabilities in transitive dependencies with no available fix. Accepted — if low-severity noise becomes blocking, the command can be changed to `--audit-level=high`.
-- gitleaks' first run scans full git history (`fetch-depth: 0`) and may take several minutes. Subsequent PR runs are incremental. If old commits contain rotated secrets, a `.gitleaks.toml` allowlist can be added.
+- `pnpm audit` flags vulnerabilities in transitive dependencies with no available fix. Accepted — the gate uses `--audit-level=critical` so high-severity transitive dep issues don't block merges. If/when upstream packages publish fixes, Dependabot will open a PR and the audit will pass automatically.
+- gitleaks' first run scans full git history (`fetch-depth: 0`) and may take several minutes. Subsequent PR runs are incremental. If old commits contain rotated secrets, a `.gitleaks.toml` allowlist can be added. The `gitleaks-action@v2` wrapper requires a paid license key even for free tiers; we install the gitleaks CLI directly instead to avoid this.
+- Biome's formatter is excluded from `.vscode/` — those files use Windows CRLF line endings that fail Biome's LF check on Linux CI runners. They are editor config, not source code.
 - The `semgrep/semgrep` container image is ~1.5 GB. First workflow run will be slower while GitHub caches the image. No action needed — this is a one-time cost.
