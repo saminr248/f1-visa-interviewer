@@ -60,7 +60,7 @@ import {
   slashCommands,
 } from "./slash-commands";
 import { SuggestedActions } from "./suggested-actions";
-import type { VisibilityType } from "./visibility-selector";
+type VisibilityType = "private" | "public";
 
 function setCookie(name: string, value: string) {
   const maxAge = 60 * 60 * 24 * 365;

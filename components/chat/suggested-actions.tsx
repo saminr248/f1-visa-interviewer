@@ -6,7 +6,7 @@ import { memo } from "react";
 import { suggestions } from "@/lib/constants";
 import type { ChatMessage } from "@/lib/types";
 import { Suggestion } from "../ai-elements/suggestion";
-import type { VisibilityType } from "./visibility-selector";
+type VisibilityType = "private" | "public";
 
 type SuggestedActionsProps = {
   chatId: string;

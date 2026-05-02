@@ -25,12 +25,7 @@ import {
   systemPrompt,
 } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
-import { createDocument } from "@/lib/ai/tools/create-document";
-import { editDocument } from "@/lib/ai/tools/edit-document";
-import { getWeather } from "@/lib/ai/tools/get-weather";
-import { requestSuggestions } from "@/lib/ai/tools/request-suggestions";
 import { submitVerdict } from "@/lib/ai/tools/submit-verdict";
-import { updateDocument } from "@/lib/ai/tools/update-document";
 import { isProductionEnvironment } from "@/lib/constants";
 import {
   createStreamId,
@@ -219,36 +214,13 @@ export async function POST(request: Request) {
               ? []
               : isInterview
                 ? ["submitVerdict"]
-                : [
-                    "getWeather",
-                    "createDocument",
-                    "editDocument",
-                    "updateDocument",
-                    "requestSuggestions",
-                  ],
+                : [],
           providerOptions: {
             ...(modelConfig?.reasoningEffort && {
               openai: { reasoningEffort: modelConfig.reasoningEffort },
             }),
           },
           tools: {
-            getWeather,
-            createDocument: createDocument({
-              session,
-              dataStream,
-              modelId: chatModel,
-            }),
-            editDocument: editDocument({ dataStream, session }),
-            updateDocument: updateDocument({
-              session,
-              dataStream,
-              modelId: chatModel,
-            }),
-            requestSuggestions: requestSuggestions({
-              session,
-              dataStream,
-              modelId: chatModel,
-            }),
             ...(isInterview && interviewSessionRow
               ? {
                   submitVerdict: submitVerdict({
