@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronUp } from "lucide-react";
 import { useClerk } from "@clerk/nextjs";
+import { ChevronUp } from "lucide-react";
 import { useTheme } from "next-themes";
 import {
   DropdownMenu,

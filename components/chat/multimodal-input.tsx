@@ -60,6 +60,7 @@ import {
   slashCommands,
 } from "./slash-commands";
 import { SuggestedActions } from "./suggested-actions";
+
 type VisibilityType = "private" | "public";
 
 function setCookie(name: string, value: string) {

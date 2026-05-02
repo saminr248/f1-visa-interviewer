@@ -1,8 +1,13 @@
 import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
+import {
+  ArrowRightIcon,
+  CheckCircle2Icon,
+  MessageSquareIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowRightIcon, CheckCircle2Icon, ShieldCheckIcon, MessageSquareIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 async function AuthGate() {
@@ -28,7 +33,7 @@ export default function LandingPage() {
           </span>
         </div>
         <nav className="flex items-center gap-3">
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild size="sm" variant="ghost">
             <Link href="/sign-in">Sign in</Link>
           </Button>
           <Button asChild size="sm">
@@ -58,7 +63,7 @@ export default function LandingPage() {
                 <ArrowRightIcon data-icon="inline-end" />
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg">
+            <Button asChild size="lg" variant="outline">
               <Link href="/sign-in">I already have an account</Link>
             </Button>
           </div>
@@ -67,19 +72,19 @@ export default function LandingPage() {
         {/* Features */}
         <div className="mx-auto mt-20 grid max-w-3xl gap-8 sm:grid-cols-3">
           <FeatureCard
+            description="AI plays a strict consular officer, asking the same questions you'll face at the embassy."
             icon={<MessageSquareIcon className="size-5 text-primary" />}
             title="Realistic mock interview"
-            description="AI plays a strict consular officer, asking the same questions you'll face at the embassy."
           />
           <FeatureCard
+            description="Get an Approved, Denied, or 221(g) decision with scores across five evaluation criteria."
             icon={<CheckCircle2Icon className="size-5 text-primary" />}
             title="Rubric-based verdict"
-            description="Get an Approved, Denied, or 221(g) decision with scores across five evaluation criteria."
           />
           <FeatureCard
+            description="Specific suggestions on what to improve before your real interview day."
             icon={<ShieldCheckIcon className="size-5 text-primary" />}
             title="Personalized feedback"
-            description="Specific suggestions on what to improve before your real interview day."
           />
         </div>
       </main>

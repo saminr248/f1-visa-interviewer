@@ -12,6 +12,7 @@
   "files": {
     "includes": [
       "**/*",
+      "!.vscode",
       "!components/ai-elements",
       "!components/elements",
       "!components/ui",

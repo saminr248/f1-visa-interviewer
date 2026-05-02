@@ -2,9 +2,9 @@
 
 import { generateText, type UIMessage } from "ai";
 import { cookies } from "next/headers";
-import { getUser } from "@/lib/auth";
 import { titlePrompt } from "@/lib/ai/prompts";
 import { getTitleModel } from "@/lib/ai/providers";
+import { getUser } from "@/lib/auth";
 import {
   deleteMessagesByChatIdAfterTimestamp,
   getChatById,
@@ -35,13 +35,19 @@ export async function generateTitleFromUserMessage({
 
 export async function deleteTrailingMessages({ id }: { id: string }) {
   const appUser = await getUser();
-  if (!appUser) throw new Error("Unauthorized");
+  if (!appUser) {
+    throw new Error("Unauthorized");
+  }
 
   const [message] = await getMessageById({ id });
-  if (!message) throw new Error("Message not found");
+  if (!message) {
+    throw new Error("Message not found");
+  }
 
   const chat = await getChatById({ id: message.chatId });
-  if (!chat || chat.userId !== appUser.id) throw new Error("Unauthorized");
+  if (!chat || chat.userId !== appUser.id) {
+    throw new Error("Unauthorized");
+  }
 
   await deleteMessagesByChatIdAfterTimestamp({
     chatId: message.chatId,

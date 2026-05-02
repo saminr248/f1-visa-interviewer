@@ -10,7 +10,6 @@ import {
 import { checkBotId } from "botid/server";
 import { after } from "next/server";
 import { createResumableStreamContext } from "resumable-stream";
-import { getUser } from "@/lib/auth";
 import { MAX_MESSAGES_PER_HOUR } from "@/lib/ai/entitlements";
 import {
   allowedModelIds,
@@ -26,6 +25,7 @@ import {
 } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
 import { submitVerdict } from "@/lib/ai/tools/submit-verdict";
+import { getUser } from "@/lib/auth";
 import { isProductionEnvironment } from "@/lib/constants";
 import {
   createStreamId,
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
       return new ChatbotError("unauthorized:chat").toResponse();
     }
 
-    const session = { user: appUser };
+    const _session = { user: appUser };
 
     const chatModel = allowedModelIds.has(selectedChatModel)
       ? selectedChatModel
@@ -190,11 +190,13 @@ export async function POST(request: Request) {
 
     const modelMessages = await convertToModelMessages(uiMessages);
 
-    const interviewSessionRow = await getInterviewSessionByChatId({ chatId: id });
+    const interviewSessionRow = await getInterviewSessionByChatId({
+      chatId: id,
+    });
     const isInterview = Boolean(interviewSessionRow);
     const interviewSystem = isInterview
       ? getInterviewerPrompt(
-          interviewSessionRow!.applicantContext as ApplicantContext
+          interviewSessionRow?.applicantContext as ApplicantContext
         )
       : null;
 

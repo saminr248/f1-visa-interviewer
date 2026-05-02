@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useSWRConfig } from "swr";
-import { submitApplicantContext } from "@/lib/interview/actions";
+import { toast } from "@/components/chat/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useActiveChat } from "@/hooks/use-active-chat";
-import { toast } from "@/components/chat/toast";
+import { submitApplicantContext } from "@/lib/interview/actions";
 
 const KICKOFF_TEXT = "Good morning, sir. I'm here for my F-1 interview.";
 
@@ -70,28 +70,35 @@ export function ApplicantIntakeForm() {
 
         <form action={onSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Full name" name="fullName" required placeholder="Samin Rahman" />
+            <Field
+              label="Full name"
+              name="fullName"
+              placeholder="Samin Rahman"
+              required
+            />
             <Field
               label="Home country"
               name="homeCountry"
-              required
               placeholder="Bangladesh"
+              required
             />
             <Field
               label="University"
               name="university"
-              required
               placeholder="UT Austin"
+              required
             />
             <Field
               label="Major"
               name="major"
-              required
               placeholder="Computer Science"
+              required
             />
 
             <div className="space-y-1.5">
-              <Label htmlFor="degreeLevel">Degree level<span className="ml-1 text-destructive">*</span></Label>
+              <Label htmlFor="degreeLevel">
+                Degree level<span className="ml-1 text-destructive">*</span>
+              </Label>
               <Select onValueChange={setDegreeLevel} value={degreeLevel}>
                 <SelectTrigger id="degreeLevel">
                   <SelectValue />
@@ -105,7 +112,9 @@ export function ApplicantIntakeForm() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="fundingSource">Funding source<span className="ml-1 text-destructive">*</span></Label>
+              <Label htmlFor="fundingSource">
+                Funding source<span className="ml-1 text-destructive">*</span>
+              </Label>
               <Select onValueChange={setFundingSource} value={fundingSource}>
                 <SelectTrigger id="fundingSource">
                   <SelectValue />
@@ -123,14 +132,15 @@ export function ApplicantIntakeForm() {
             <Field
               label="Funding deficit (I-20, USD)"
               name="fundingDeficitUSD"
-              type="number"
-              required
               placeholder="10000"
+              required
+              type="number"
             />
 
             <div className="space-y-1.5">
               <Label htmlFor="immigrationPetitionFiled">
-                Immigration petition filed on your behalf?<span className="ml-1 text-destructive">*</span>
+                Immigration petition filed on your behalf?
+                <span className="ml-1 text-destructive">*</span>
               </Label>
               <Select
                 onValueChange={setImmigrationPetition}
@@ -149,12 +159,7 @@ export function ApplicantIntakeForm() {
 
           <div className="space-y-1.5">
             <Label htmlFor="notes">Notes</Label>
-            <Textarea
-              id="notes"
-              name="notes"
-              rows={2}
-              placeholder="Optional"
-            />
+            <Textarea id="notes" name="notes" placeholder="Optional" rows={2} />
           </div>
 
           <div className="flex justify-end pt-1">
@@ -190,9 +195,9 @@ function Field({
       <Input
         id={name}
         name={name}
-        type={type}
-        required={required}
         placeholder={placeholder}
+        required={required}
+        type={type}
       />
     </div>
   );
