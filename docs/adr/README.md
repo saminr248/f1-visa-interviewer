@@ -15,6 +15,7 @@ Short documents capturing significant decisions: the context, options considered
 - [0009 — Password Policy](0009-password-policy.md)
 - [0010 — Account Protection Controls](0010-account-protection-controls.md)
 - [0011 — Security Response Headers](0011-security-headers.md)
+- [0012 — CI/CD Security Pipeline](0012-ci-cd-security-pipeline.md)
 
 ## Conventions
 
