@@ -10,10 +10,6 @@ Short documents capturing significant decisions: the context, options considered
 - [0004 — Authentication via Clerk, Guest-First](0004-auth-clerk-guest-first.md)
 - [0005 — LLM Access via Vercel AI Gateway](0005-llm-via-vercel-ai-gateway.md)
 - [0006 — Fine-Tuning Deferred Until Post-Eval](0006-fine-tuning-deferred.md)
-- [0007 — Forced Login with Public Landing Page](0007-forced-login-landing-page.md) *(supersedes 0004)*
-- [0008 — User Identifier, Verification & SSO Strategy](0008-identifier-verification-sso.md)
-- [0009 — Password Policy](0009-password-policy.md)
-- [0010 — Account Protection Controls](0010-account-protection-controls.md)
 
 ## Conventions
 

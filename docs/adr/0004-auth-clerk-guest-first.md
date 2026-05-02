@@ -1,6 +1,6 @@
 # ADR 0004: Authentication via Clerk, Guest-First
 
-- **Status:** Superseded by [ADR 0007](0007-forced-login-landing-page.md)
+- **Status:** Accepted (implementation deferred to Phase 3)
 - **Date:** 2026-04-26
 - **Deciders:** Samin
 - **Supersedes:** template's `next-auth` setup
