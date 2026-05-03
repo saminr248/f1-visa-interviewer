@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ApplicantContext } from "@/lib/ai/prompts";
+import { logAudit } from "@/lib/audit";
 import { getUser } from "@/lib/auth";
 import {
   createInterviewSession,
@@ -48,6 +49,8 @@ export async function startInterview() {
     chatId,
   });
 
+  logAudit({ userId: appUser.id, action: "interview.start", outcome: "success", resource: "interviewSession", resourceId: chatId });
+
   redirect(`/chat/${chatId}`);
 }
 
@@ -76,11 +79,13 @@ export async function submitApplicantContext(
 ) {
   const appUser = await getUser();
   if (!appUser) {
+    logAudit({ action: "interview.context", outcome: "denied", resource: "interviewSession", resourceId: sessionId, metadata: { reason: "unauthenticated" } });
     throw new Error("Unauthorized");
   }
 
   const row = await getInterviewSessionById({ id: sessionId });
   if (!row || row.userId !== appUser.id) {
+    logAudit({ userId: appUser.id, action: "interview.context", outcome: "denied", resource: "interviewSession", resourceId: sessionId, metadata: { reason: "forbidden" } });
     throw new Error("Forbidden");
   }
 
@@ -131,5 +136,6 @@ export async function submitApplicantContext(
   };
 
   await setApplicantContext({ id: sessionId, applicantContext });
+  logAudit({ userId: appUser.id, action: "interview.context", outcome: "success", resource: "interviewSession", resourceId: sessionId });
   revalidatePath(`/chat/${row.chatId}`);
 }

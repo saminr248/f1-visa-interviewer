@@ -29,7 +29,7 @@ import {
 } from "./schema";
 
 const client = postgres(process.env.POSTGRES_URL ?? "");
-const db = drizzle(client);
+export const db = drizzle(client);
 
 export async function getOrCreateUserByClerkId({
   clerkUserId,

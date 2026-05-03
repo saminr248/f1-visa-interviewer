@@ -41,6 +41,7 @@ import {
 } from "@/lib/db/queries";
 import type { DBMessage } from "@/lib/db/schema";
 import { ChatbotError } from "@/lib/errors";
+import { logAudit } from "@/lib/audit";
 import { checkIpRateLimit } from "@/lib/ratelimit";
 import type { ChatMessage } from "@/lib/types";
 import { convertToUIMessages, generateUUID } from "@/lib/utils";
@@ -79,6 +80,7 @@ export async function POST(request: Request) {
     ]);
 
     if (!appUser) {
+      logAudit({ action: "chat.post", outcome: "denied", metadata: { reason: "unauthenticated" }, ip: ipAddress(request) });
       return new ChatbotError("unauthorized:chat").toResponse();
     }
 
@@ -96,6 +98,7 @@ export async function POST(request: Request) {
     });
 
     if (messageCount > MAX_MESSAGES_PER_HOUR) {
+      logAudit({ userId: appUser.id, action: "chat.post", outcome: "denied", resource: "chat", metadata: { reason: "rate_limit" }, ip: ipAddress(request) });
       return new ChatbotError("rate_limit:chat").toResponse();
     }
 
@@ -107,6 +110,7 @@ export async function POST(request: Request) {
 
     if (chat) {
       if (chat.userId !== appUser.id) {
+        logAudit({ userId: appUser.id, action: "chat.post", outcome: "denied", resource: "chat", resourceId: id, metadata: { reason: "forbidden" }, ip: ipAddress(request) });
         return new ChatbotError("forbidden:chat").toResponse();
       }
       messagesFromDb = await getMessagesByChatId({ id });
@@ -352,16 +356,19 @@ export async function DELETE(request: Request) {
   const appUser = await getUser();
 
   if (!appUser) {
+    logAudit({ action: "chat.delete", outcome: "denied", metadata: { reason: "unauthenticated" }, ip: ipAddress(request) });
     return new ChatbotError("unauthorized:chat").toResponse();
   }
 
   const chat = await getChatById({ id });
 
   if (chat?.userId !== appUser.id) {
+    logAudit({ userId: appUser.id, action: "chat.delete", outcome: "denied", resource: "chat", resourceId: id, metadata: { reason: "forbidden" }, ip: ipAddress(request) });
     return new ChatbotError("forbidden:chat").toResponse();
   }
 
   const deletedChat = await deleteChatById({ id });
+  logAudit({ userId: appUser.id, action: "chat.delete", outcome: "success", resource: "chat", resourceId: id, ip: ipAddress(request) });
 
   return Response.json(deletedChat, { status: 200 });
 }

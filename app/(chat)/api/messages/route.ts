@@ -1,4 +1,5 @@
 import type { ApplicantContext } from "@/lib/ai/prompts";
+import { logAudit } from "@/lib/audit";
 import { getUser } from "@/lib/auth";
 import {
   getChatById,
@@ -36,6 +37,7 @@ export async function GET(request: Request) {
     chat.visibility === "private" &&
     (!appUser || appUser.id !== chat.userId)
   ) {
+    logAudit({ userId: appUser?.id, action: "messages.read.denied", outcome: "denied", resource: "chat", resourceId: chatId });
     return Response.json({ error: "forbidden" }, { status: 403 });
   }
 

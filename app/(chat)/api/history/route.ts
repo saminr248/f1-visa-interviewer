@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { logAudit } from "@/lib/audit";
 import { getUser } from "@/lib/auth";
 import { deleteAllChatsByUserId, getChatsByUserId } from "@/lib/db/queries";
 import { ChatbotError } from "@/lib/errors";
@@ -44,6 +45,7 @@ export async function DELETE() {
   }
 
   const result = await deleteAllChatsByUserId({ userId: appUser.id });
+  logAudit({ userId: appUser.id, action: "history.deleteAll", outcome: "success", resource: "chat" });
 
   return Response.json(result, { status: 200 });
 }

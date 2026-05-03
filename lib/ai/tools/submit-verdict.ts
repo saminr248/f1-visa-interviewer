@@ -1,5 +1,6 @@
 import { tool, type UIMessageStreamWriter } from "ai";
 import { z } from "zod";
+import { logAudit } from "@/lib/audit";
 import {
   completeInterviewSession,
   getInterviewSessionById,
@@ -87,6 +88,15 @@ export const submitVerdict = ({ sessionId, dataStream }: SubmitVerdictProps) =>
         reasons,
         suggestions,
       };
+
+      logAudit({
+        userId: session.userId,
+        action: "interview.verdict",
+        outcome: "success",
+        resource: "interviewSession",
+        resourceId: sessionId,
+        metadata: { decision: verdict.decision, confidence: verdict.confidence, normalizedScore: verdict.normalizedScore },
+      });
 
       dataStream.write({ type: "data-verdict", data: result, transient: true });
 

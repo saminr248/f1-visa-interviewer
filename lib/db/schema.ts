@@ -109,3 +109,17 @@ export const interviewSession = pgTable("InterviewSession", {
 });
 
 export type InterviewSession = InferSelectModel<typeof interviewSession>;
+
+export const auditLog = pgTable("AuditLog", {
+  id: uuid("id").primaryKey().notNull().defaultRandom(),
+  timestamp: timestamp("timestamp").notNull().defaultNow(),
+  userId: uuid("userId").references(() => user.id),
+  action: varchar("action", { length: 100 }).notNull(),
+  resource: varchar("resource", { length: 50 }),
+  resourceId: varchar("resourceId", { length: 255 }),
+  outcome: varchar("outcome", { length: 10 }).notNull(),
+  metadata: json("metadata"),
+  ip: varchar("ip", { length: 45 }),
+});
+
+export type AuditLog = InferSelectModel<typeof auditLog>;
