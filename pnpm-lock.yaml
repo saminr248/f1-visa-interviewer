@@ -20,6 +20,9 @@ importers:
       '@clerk/nextjs':
         specifier: ^7.2.9
         version: 7.2.9(next@16.2.0(@opentelemetry/api@1.9.0)(@playwright/test@1.51.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.0.1(react@19.0.1))(react@19.0.1))(react-dom@19.0.1(react@19.0.1))(react@19.0.1)
+      '@datadog/browser-rum':
+        specifier: ^7.0.0
+        version: 7.0.0
       '@opentelemetry/api':
         specifier: ^1.9.0
         version: 1.9.0
@@ -356,6 +359,20 @@ packages:
       react:
         optional: true
       react-dom:
+        optional: true
+
+  '@datadog/browser-core@7.0.0':
+    resolution: {integrity: sha512-msymElyeqNhpiWbQhSo7Dr9YJneZu7L60NOEclW1JCpvscM0Fyj940kz6/GcOU/5Azt7PAWv4ZCBhHwnmf0DcQ==}
+
+  '@datadog/browser-rum-core@7.0.0':
+    resolution: {integrity: sha512-+WMly+KBAts9vmBRY1sVMzuG2iTrkxplb4H6U0QBNHMmf3ZEkXy+hbl6DT4WF1ieMogLNaiLmidz1eUOWSH/zQ==}
+
+  '@datadog/browser-rum@7.0.0':
+    resolution: {integrity: sha512-f+pckXe4L47Fic/NbRIfg1hEwhfenP2Y2iBhqodgwTD1MVSQK9bk7c/LRFTWRStqZcZ3S8zAh+U9ULyf13ZDwA==}
+    peerDependencies:
+      '@datadog/browser-logs': 7.0.0
+    peerDependenciesMeta:
+      '@datadog/browser-logs':
         optional: true
 
   '@drizzle-team/brocli@0.10.2':
@@ -3957,6 +3974,17 @@ snapshots:
     optionalDependencies:
       react: 19.0.1
       react-dom: 19.0.1(react@19.0.1)
+
+  '@datadog/browser-core@7.0.0': {}
+
+  '@datadog/browser-rum-core@7.0.0':
+    dependencies:
+      '@datadog/browser-core': 7.0.0
+
+  '@datadog/browser-rum@7.0.0':
+    dependencies:
+      '@datadog/browser-core': 7.0.0
+      '@datadog/browser-rum-core': 7.0.0
 
   '@drizzle-team/brocli@0.10.2': {}
 
