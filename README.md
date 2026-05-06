@@ -20,6 +20,84 @@ A full STRIDE threat model decomposes the application into trust boundaries, ent
 
 **[docs/threat-model.md](docs/threat-model.md)** — includes data flow diagrams, threat trees, and a risk assessment matrix.
 
+#### System Data Flow with Trust Zones
+
+```mermaid
+flowchart LR
+    subgraph ClientZone["Client Trust Zone"]
+        Browser["Browser"]
+    end
+
+    subgraph EdgeZone["Vercel Edge"]
+        Middleware["Clerk Middleware<br/>(JWT validation)"]
+    end
+
+    subgraph AppZone["Application Zone"]
+        API["Next.js API Routes"]
+        Actions["Server Actions<br/>(Intake Form)"]
+        AIModule["AI Module<br/>(prompts + tools)"]
+    end
+
+    subgraph DataZone["Data Zone"]
+        Postgres["Neon PostgreSQL<br/>(Users, Chats, Messages,<br/>InterviewSessions)"]
+        Redis["Upstash Redis<br/>(Rate limits)"]
+    end
+
+    subgraph ExternalZone["External Services"]
+        OpenAI["OpenAI API<br/>(GPT-4o)"]
+        ClerkSvc["Clerk Auth<br/>Service"]
+    end
+
+    Browser -->|"HTTPS requests<br/>(JWT cookie)"| Middleware
+    Middleware -->|"Validated request<br/>(userId injected)"| API
+    Browser -->|"Form submission"| Actions
+    Actions -->|"Applicant PII (JSON)"| Postgres
+    API -->|"User message +<br/>system prompt + PII"| AIModule
+    AIModule -->|"Full prompt<br/>(contains applicant PII)"| OpenAI
+    OpenAI -->|"Streamed response +<br/>tool calls"| AIModule
+    AIModule -->|"Verdict + scores"| Postgres
+    API -->|"CRUD queries<br/>(parameterized)"| Postgres
+    API -->|"Rate limit check<br/>(IP key)"| Redis
+    Browser <-->|"OAuth flow"| ClerkSvc
+    Middleware <-->|"Session validation"| ClerkSvc
+```
+
+#### Interview Flow — PII Trust Boundary Crossings
+
+```mermaid
+flowchart TD
+    A["User fills intake form<br/>(fullName, country, university,<br/>funding, petition status)"] -->|"Server Action"| B["Persist to InterviewSession<br/>(applicantContext JSON)"]
+    B --> C["User sends first chat message"]
+    C --> D["POST /api/chat"]
+    D --> E["Rate limit check<br/>(IP + User)"]
+    E -->|"Pass"| F["Build system prompt:<br/>interviewer persona +<br/>applicant PII from DB"]
+    F --> G["Send to OpenAI<br/>(system + user messages)"]
+    G --> H["Stream AI response<br/>to browser"]
+    H --> I{"AI calls<br/>submitVerdict?"}
+    I -->|"Yes"| J["Persist verdict, scores,<br/>reasons to InterviewSession"]
+    J --> K["Return tool result<br/>to AI"]
+    K --> L["AI outputs closing line"]
+    I -->|"No"| M["Continue interview<br/>(next user message)"]
+    M --> D
+
+    style F fill:#ff9999
+    style G fill:#ff9999
+```
+
+> Red-highlighted nodes (F, G) mark where applicant PII crosses from our database to the OpenAI external service — the primary trust boundary crossing documented in threat I-1.
+
+#### Risk Assessment (Top Threats)
+
+| Threat | L | I | Score | Status |
+|--------|---|---|-------|--------|
+| Direct prompt injection via chat | 4 | 4 | **16 High** | Mitigating |
+| Indirect injection via intake fields | 4 | 4 | **16 High** | Mitigating |
+| PII transmitted to OpenAI | 5 | 3 | **15 High** | Accepted (vendor DPA) |
+| Verdict manipulation (if injection succeeds) | 3 | 4 | **12 Medium** | Deterministic scoring |
+| Rate limit bypass (Redis down) | 3 | 4 | **12 Medium** | DB fallback |
+| OpenAI cost exhaustion | 3 | 3 | **9 Medium** | Rate-limited |
+| No audit trail | 5 | 2 | **10 Medium** | **Resolved** (ADR 0013) |
+
 Key findings addressed:
 - **Prompt injection (High risk)** — direct injection via chat and indirect injection via intake form fields that are interpolated into the system prompt
 - **PII exposure to LLM provider (High risk)** — applicant data crosses trust boundary to OpenAI on every request
