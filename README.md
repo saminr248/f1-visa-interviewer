@@ -2,7 +2,7 @@
 
 A production-grade AI application that simulates F-1 student visa interviews. Users fill in their applicant profile and face a GPT-4o-powered consular officer that asks real questions, scores responses against a weighted rubric, and delivers an approve/deny verdict with actionable feedback.
 
-**Live:** Deployed on Vercel · **Stack:** Next.js 16 · Clerk · Neon Postgres · Upstash Redis · OpenAI · Datadog
+**Live:** [visainterviewer.com](https://www.visainterviewer.com/) · **Stack:** Next.js 16 · Clerk · Neon Postgres · Upstash Redis · OpenAI · Datadog
 
 ---
 
