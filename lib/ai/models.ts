@@ -46,8 +46,6 @@ export function getCapabilities(): Record<string, ModelCapabilities> {
   return STATIC_CAPABILITIES;
 }
 
-export const isDemo = process.env.IS_DEMO === "1";
-
 export type GatewayModelWithCapabilities = ChatModel & {
   capabilities: ModelCapabilities;
 };
