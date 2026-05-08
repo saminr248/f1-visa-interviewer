@@ -35,7 +35,7 @@ export function logAudit(event: AuditEvent) {
 }
 
 const DD_API_KEY = process.env.DD_API_KEY;
-const DD_SITE = process.env.DD_SITE ?? "datadoghq.com";
+const DD_SITE = process.env.DD_SITE ?? "us3.datadoghq.com";
 
 async function sendToDatadog(event: AuditEvent) {
   if (!DD_API_KEY) return;
