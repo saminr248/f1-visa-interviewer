@@ -9,7 +9,7 @@ const cspDirectives = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://avatar.vercel.sh https://*.public.blob.vercel-storage.com https://img.clerk.com",
   "font-src 'self'",
-  "connect-src 'self' https://clerk.accounts.dev https://*.clerk.accounts.dev https://api.openai.com wss: https://*.datadoghq.com https://browser-intake-us3-datadoghq.com",
+  "connect-src 'self' https://clerk.accounts.dev https://*.clerk.accounts.dev https://api.openai.com wss: https://*.datadoghq.com https://*.browser-intake-us3-datadoghq.com",
   "frame-src https://clerk.accounts.dev https://*.clerk.accounts.dev",
   "frame-ancestors 'none'",
   "base-uri 'self'",
